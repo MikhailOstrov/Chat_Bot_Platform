@@ -2,7 +2,7 @@ import Layout from "@/components/Layout";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Bot, MoreVertical, Activity, MessageSquare, Calendar } from "lucide-react";
+import { Bot, MoreVertical, Code, Calendar, Download } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,77 +15,62 @@ const Bots = () => {
     {
       name: "Служба поддержки Pro",
       description: "Бот для обработки обращений клиентов с интеграцией CRM",
-      status: "active",
-      messages: 1247,
-      users: 342,
+      framework: "aiogram",
+      language: "Python",
       created: "15 дек 2024",
-      lastActive: "2 мин назад",
+      version: "1.2.0",
     },
     {
       name: "Продажи Консультант",
       description: "Помощь клиентам в выборе товаров и оформлении заказов",
-      status: "active",
-      messages: 856,
-      users: 198,
+      framework: "python-telegram-bot",
+      language: "Python",
       created: "10 дек 2024",
-      lastActive: "5 мин назад",
+      version: "1.0.5",
     },
     {
       name: "HR Ассистент",
       description: "Автоматизация процесса найма и онбординга сотрудников",
-      status: "paused",
-      messages: 423,
-      users: 87,
+      framework: "aiogram",
+      language: "Python",
       created: "5 дек 2024",
-      lastActive: "2 часа назад",
+      version: "2.1.0",
     },
     {
       name: "FAQ Помощник",
       description: "Отвечает на частые вопросы на основе базы знаний",
-      status: "active",
-      messages: 2134,
-      users: 567,
+      framework: "python-telegram-bot",
+      language: "Python",
       created: "1 дек 2024",
-      lastActive: "Только что",
+      version: "1.5.2",
     },
     {
       name: "Запись к специалистам",
       description: "Управление записями и бронирование времени",
-      status: "active",
-      messages: 645,
-      users: 234,
+      framework: "aiogram",
+      language: "Python",
       created: "28 ноя 2024",
-      lastActive: "10 мин назад",
+      version: "1.0.0",
     },
     {
       name: "Анализ отзывов",
       description: "Сбор и анализ обратной связи от пользователей",
-      status: "draft",
-      messages: 0,
-      users: 0,
+      framework: "python-telegram-bot",
+      language: "Python",
       created: "Сегодня",
-      lastActive: "Не запущен",
+      version: "0.1.0",
     },
   ];
 
-  const getStatusBadge = (status: string) => {
-    const variants = {
-      active: { label: "Активен", className: "bg-green-500/10 text-green-700 dark:text-green-400" },
-      paused: { label: "На паузе", className: "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400" },
-      draft: { label: "Черновик", className: "bg-gray-500/10 text-gray-700 dark:text-gray-400" },
-    };
-    const variant = variants[status as keyof typeof variants];
-    return <Badge className={variant.className}>{variant.label}</Badge>;
-  };
 
   return (
     <Layout>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-foreground mb-2">Мои чат-боты</h1>
+            <h1 className="text-3xl font-bold text-foreground mb-2">Мои Telegram-боты</h1>
             <p className="text-muted-foreground">
-              Управляйте вашими ботами и отслеживайте их производительность
+              Сгенерированный код ваших Telegram-ботов
             </p>
           </div>
           <Button size="lg">
@@ -103,7 +88,7 @@ const Bots = () => {
                     <div className="p-2 rounded-lg bg-primary/10">
                       <Bot className="w-5 h-5 text-primary" />
                     </div>
-                    {getStatusBadge(bot.status)}
+                    <Badge variant="outline">{bot.framework}</Badge>
                   </div>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -112,8 +97,8 @@ const Bots = () => {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem>Настройки</DropdownMenuItem>
-                      <DropdownMenuItem>Статистика</DropdownMenuItem>
+                      <DropdownMenuItem>Посмотреть код</DropdownMenuItem>
+                      <DropdownMenuItem>Скачать архив</DropdownMenuItem>
                       <DropdownMenuItem>Дублировать</DropdownMenuItem>
                       <DropdownMenuItem className="text-destructive">Удалить</DropdownMenuItem>
                     </DropdownMenuContent>
@@ -126,17 +111,17 @@ const Bots = () => {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
                     <div className="flex items-center gap-1 text-muted-foreground">
-                      <MessageSquare className="w-3 h-3" />
-                      <span className="text-xs">Сообщений</span>
+                      <Code className="w-3 h-3" />
+                      <span className="text-xs">Язык</span>
                     </div>
-                    <p className="text-lg font-semibold text-foreground">{bot.messages.toLocaleString()}</p>
+                    <p className="text-lg font-semibold text-foreground">{bot.language}</p>
                   </div>
                   <div className="space-y-1">
                     <div className="flex items-center gap-1 text-muted-foreground">
-                      <Activity className="w-3 h-3" />
-                      <span className="text-xs">Пользователей</span>
+                      <Calendar className="w-3 h-3" />
+                      <span className="text-xs">Версия</span>
                     </div>
-                    <p className="text-lg font-semibold text-foreground">{bot.users.toLocaleString()}</p>
+                    <p className="text-lg font-semibold text-foreground">{bot.version}</p>
                   </div>
                 </div>
                 <div className="pt-4 border-t space-y-2">
@@ -145,14 +130,20 @@ const Bots = () => {
                     <span className="text-foreground">{bot.created}</span>
                   </div>
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-muted-foreground">Активность:</span>
-                    <span className="text-foreground">{bot.lastActive}</span>
+                    <span className="text-muted-foreground">Фреймворк:</span>
+                    <span className="text-foreground">{bot.framework}</span>
                   </div>
                 </div>
               </CardContent>
               <CardFooter className="pt-4 gap-2">
-                <Button variant="outline" className="flex-1">Настроить</Button>
-                <Button className="flex-1">Открыть</Button>
+                <Button variant="outline" className="flex-1">
+                  <Code className="w-4 h-4 mr-2" />
+                  Посмотреть
+                </Button>
+                <Button className="flex-1">
+                  <Download className="w-4 h-4 mr-2" />
+                  Скачать
+                </Button>
               </CardFooter>
             </Card>
           ))}
