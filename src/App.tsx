@@ -8,11 +8,13 @@ import Auth from "./pages/Auth";
 import Templates from "./pages/Templates";
 import Bots from "./pages/Bots";
 import NotFound from "./pages/NotFound";
+import { BotProvider } from "./context/BotContext";
 
 const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
+    <BotProvider>
     <TooltipProvider>
       <Toaster />
       <Sonner />
@@ -27,6 +29,7 @@ const App = () => (
         </Routes>
       </BrowserRouter>
     </TooltipProvider>
+    </BotProvider>
   </QueryClientProvider>
 );
 

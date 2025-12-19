@@ -1,145 +1,162 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import Layout from "@/components/Layout";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Bot, TrendingUp, Users, Zap, Send } from "lucide-react";
+import { Send, Sparkles, Eraser, CheckCircle } from "lucide-react";
+import { toast } from "sonner";
 
 const Index = () => {
   const [message, setMessage] = useState("");
-  const [chatMessages, setChatMessages] = useState<Array<{ role: "user" | "assistant"; content: string }>>([
-    {
-      role: "assistant",
-      content: "Привет! Опишите, какой чат-бот вы хотите создать. Укажите его назначение, функции и целевую аудиторию.",
-    },
-  ]);
+  const [isLoading, setIsLoading] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  
+  // Загружаем историю чата из localStorage при старте, чтобы она не пропадала
+  const [chatMessages, setChatMessages] = useState<Array<{ role: "user" | "assistant"; content: React.ReactNode }>>(() => {
+    const savedChat = localStorage.getItem("chat_history");
+    return savedChat ? JSON.parse(savedChat) : [
+      { role: "assistant", content: "Привет! Опишите бота, и я создам его для вас." }
+    ];
+  });
 
-  const handleSend = () => {
-    if (!message.trim()) return;
+  // Сохраняем чат в localStorage при каждом изменении
+  useEffect(() => {
+    localStorage.setItem("chat_history", JSON.stringify(chatMessages));
+    if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+  }, [chatMessages]);
 
-    setChatMessages([
-      ...chatMessages,
-      { role: "user", content: message },
-      {
-        role: "assistant",
-        content: "Отличная идея! Я понял ваши требования. Создаю чат-бот с нужным функционалом...",
-      },
-    ]);
+  const handleSend = async () => {
+    if (!message.trim() || isLoading) return;
+
+    const userText = message;
     setMessage("");
+    setChatMessages(prev => [...prev, { role: "user", content: userText }, { role: "assistant", content: "..." }]);
+    setIsLoading(true);
+
+    try {
+      const response = await fetch("http://localhost:8000/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: userText, user_id: "dev_user" }),
+      });
+
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+      let accumulated = "";
+
+      while (true) {
+        const { done, value } = await reader!.read();
+        if (done) break;
+        const chunk = decoder.decode(value);
+        accumulated += chunk;
+
+        if (accumulated.includes("[CODE_GEN]")) {
+          setChatMessages(prev => {
+            const updated = [...prev];
+            updated[updated.length - 1].content = "Бот генерируется...";
+            return updated;
+          });
+        } else {
+          setChatMessages(prev => {
+            const updated = [...prev];
+            updated[updated.length - 1].content = accumulated;
+            return updated;
+          });
+        }
+      }
+
+      if (accumulated.includes("[CODE_GEN]")) {
+        parseAndSaveBot(accumulated);
+        setChatMessages(prev => {
+          const updated = [...prev];
+          updated[updated.length - 1].content = "✅ Ваш код успешно сгенерирован и добавлен во вкладку 'Мои боты'.";
+          return updated;
+        });
+      }
+
+    } catch (e) {
+      toast.error("Ошибка связи");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const stats = [
-    { icon: Bot, label: "Активных ботов", value: "12", trend: "+3" },
-    { icon: Users, label: "Пользователей", value: "2,547", trend: "+127" },
-    { icon: Zap, label: "Запросов сегодня", value: "8,943", trend: "+1,234" },
-  ];
+  const parseAndSaveBot = (rawText: string) => {
+    const existing = JSON.parse(localStorage.getItem("my_bots") || "[]");
+    
+    const title = rawText.match(/TITLE:\s*(.*?)\s*\|/)?.[1] || "Новый бот";
+    const desc = rawText.match(/DESC:\s*(.*?)\s*\|/)?.[1] || "Описание создается...";
+    const codeMatch = rawText.match(/```python([\s\S]*?)```/);
+    const code = codeMatch ? codeMatch[1].trim() : "";
+
+    // Формат даты 19.12.2025
+    const now = new Date();
+    const day = String(now.getDate()).padStart(2, '0');
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const year = now.getFullYear();
+    const formattedDate = `${day}.${month}.${year}`;
+
+    const newBot = {
+      instanceId: Date.now(),
+      title: title.trim(),
+      description: desc.trim(),
+      code: code,
+      language: "Python",
+      createdDate: formattedDate,
+    };
+
+    localStorage.setItem("my_bots", JSON.stringify([...existing, newBot]));
+    toast.success(`Бот "${title}" готов!`);
+  };
 
   return (
     <Layout>
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Stats Section */}
-        <div className="lg:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-4">
-          {stats.map((stat, index) => {
-            const Icon = stat.icon;
-            return (
-              <Card key={index}>
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">
-                    {stat.label}
-                  </CardTitle>
-                  <Icon className="w-4 h-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold text-foreground">{stat.value}</div>
-                  <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
-                    <TrendingUp className="w-3 h-3 text-green-500" />
-                    <span className="text-green-500">{stat.trend}</span>
-                    <span>за неделю</span>
-                  </p>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-
-        {/* Chat Section */}
-        <div className="lg:col-span-2">
-          <Card className="h-[600px] flex flex-col">
-            <CardHeader>
-              <CardTitle>Создать нового чат-бота</CardTitle>
-              <CardDescription>
-                Опишите функционал и назначение вашего бота
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex-1 flex flex-col gap-4">
-              <div className="flex-1 overflow-y-auto space-y-4 p-4 bg-muted/30 rounded-lg">
-                {chatMessages.map((msg, index) => (
-                  <div
-                    key={index}
-                    className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
-                  >
-                    <div
-                      className={`max-w-[80%] p-3 rounded-lg ${
-                        msg.role === "user"
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-card text-card-foreground border"
-                      }`}
-                    >
-                      {msg.content}
-                    </div>
-                  </div>
-                ))}
+      <div className="flex flex-col h-[calc(100vh-140px)] max-w-5xl mx-auto">
+        <Card className="flex-1 flex flex-col overflow-hidden border-primary/20 shadow-xl">
+          <CardHeader className="border-b flex flex-row items-center justify-between py-3">
+              <CardTitle className="text-lg flex items-center gap-2">
+                <Sparkles className="text-primary w-5 h-5" /> Конструктор
+              </CardTitle>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={() => {
+                  const resetChat: Array<{ role: "user" | "assistant"; content: React.ReactNode }> = [
+                    { role: "assistant", content: "Чат очищен." }
+                  ];
+                  setChatMessages(resetChat);
+                  localStorage.setItem("chat_history", JSON.stringify(resetChat));
+                }}
+              >
+                <Eraser size={14} className="mr-2"/> Очистить историю
+              </Button>
+          </CardHeader>
+          <CardContent ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar">
+            {chatMessages.map((msg, i) => (
+              <div key={i} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
+                <div className={`p-3 rounded-xl max-w-[85%] text-sm ${
+                  msg.role === "user" ? "bg-primary text-white" : "bg-muted border"
+                }`}>
+                  {msg.content}
+                </div>
               </div>
-
-              <div className="flex gap-2">
-                <Textarea
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Например: 'Создай бот для поддержки клиентов с интеграцией CRM...'"
-                  className="min-h-[80px]"
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.shiftKey) {
-                      e.preventDefault();
-                      handleSend();
-                    }
-                  }}
-                />
-                <Button onClick={handleSend} size="icon" className="h-[80px] w-[80px]">
-                  <Send className="w-5 h-5" />
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Quick Actions */}
-        <div className="lg:col-span-1">
-          <Card>
-            <CardHeader>
-              <CardTitle>Быстрые действия</CardTitle>
-              <CardDescription>Популярные шаблоны</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {[
-                { title: "Поддержка клиентов", desc: "24/7 помощь пользователям" },
-                { title: "Продажи", desc: "Увеличение конверсии" },
-                { title: "HR-помощник", desc: "Автоматизация найма" },
-                { title: "FAQ-бот", desc: "Ответы на вопросы" },
-              ].map((template, index) => (
-                <Button
-                  key={index}
-                  variant="outline"
-                  className="w-full justify-start h-auto p-4"
-                >
-                  <div className="text-left">
-                    <div className="font-semibold">{template.title}</div>
-                    <div className="text-xs text-muted-foreground">{template.desc}</div>
-                  </div>
-                </Button>
-              ))}
-            </CardContent>
-          </Card>
-        </div>
+            ))}
+          </CardContent>
+          <div className="p-4 border-t">
+            <div className="flex gap-2 relative">
+              <Textarea 
+                value={message} 
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder="Напишите запрос на создание бота..."
+                className="resize-none min-h-[60px]"
+                onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && (e.preventDefault(), handleSend())}
+              />
+              <Button onClick={handleSend} disabled={isLoading} className="absolute right-2 bottom-2 h-10 w-10">
+                <Send size={18} />
+              </Button>
+            </div>
+          </div>
+        </Card>
       </div>
     </Layout>
   );

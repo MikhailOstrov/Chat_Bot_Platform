@@ -40,3 +40,23 @@
 .read-the-docs {
   color: #888;
 }
+
+/* Делаем скроллбар видимым, но стильным */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 10px;
+  height: 10px; /* Высота горизонтального скролла */
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #0d1117;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #30363d;
+  border-radius: 5px;
+  border: 2px solid #0d1117;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #484f58;
+}

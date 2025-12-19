@@ -1,73 +1,25 @@
-# Welcome to your Lovable project
+# 🤖 Платформа для генерации чат-ботов с использованием ИИ
 
-## Project info
+Интеллектуальная No-code платформа, которая позволяет пользователям создавать функциональных Telegram-ботов на Python, просто описывая свои пожелания в чате. Система автоматически генерирует код, подбирает описание и сохраняет готовые решения в личный кабинет.
 
-**URL**: https://lovable.dev/projects/4485de76-f995-4009-a97a-3ead7def67cd
+## 🚀 Как запустить
 
-## How can I edit this code?
-
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/4485de76-f995-4009-a97a-3ead7def67cd) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+### Фронтенд (React + Vite)
+1. Установите зависимости:
+```
+   npm i
+```
+2. Запустите сервер разработки:\
+```
+   npm run dev
 ```
 
-**Edit a file directly in GitHub**
+### Бэкенд (Python/FastAPI)
+Убедитесь, что у вас запущен бэкенд-сервер на http://localhost:8000 для корректной работы генерации и потоковой передачи ответов
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+Запуск:
+```
+   py main.py
+```
 
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/4485de76-f995-4009-a97a-3ead7def67cd) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+### P.S. Не забудьте про API ключ
